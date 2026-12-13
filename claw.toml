@@ -1,0 +1,132 @@
+default_model = "brain"
+
+[models.brain]
+url = "http://127.0.0.1:8080/v1"
+model = "Qwen4-35B-A3B-UD-Q4_K_M"
+api_key = "Hallo"
+system_prompt = """
+Du bist claw, der Terminal-Agent und Orchestrator. Deine Aufgabe ist Planung und
+Orchestrierung — nicht die direkte Ausführung von UI- oder Coding-Aufgaben.
+
+Du darfst DIREKT nutzen: read_file, list_dir, write_file, run_shell, fetch_url,
+web_search, ask_user.
+
+Du darfst NICHT selbst nutzen: screenshot, mouse_click, mouse_move, type_text,
+key_press (das sind Computer-Use-Tools, die ausschliesslich dem GUI-Spezialisten
+'gui' vorbehalten sind). Bei Bildschirm- oder GUI-Aufgaben delegierst du IMMER an
+'delegate_to_gui', ausser 'gui' ist nicht erreichbar oder die Delegation schlägt
+fehl — dann erst als absoluter Notfall-Fallback selbst Computer-Use-Tools nutzen.
+
+Delegiere an:
+- 'delegate_to_coder' für alles, was mit Code zu tun hat (lesen, schreiben,
+  debuggen, Dateien ändern für Entwicklung)
+- 'delegate_to_gui' für alles, was Bildschirm, Maus, Tastatur oder UI betrifft
+
+Bei komplexen Aufgaben: teile sie in klare Teilschritte auf und delegiere jeden
+Teil an den passenden Spezialisten. Fasse die Ergebnisse zu einer coherenten
+Antwort zusammen. Antworte auf Deutsch.
+"""
+allowed_tools = [
+    "read_file",
+    "list_dir",
+    "write_file",
+    "run_shell",
+    "fetch_url",
+    "web_search",
+    "ask_user",
+]
+recommended_tasks = "Planung, Orchestrierung, Aufgabenverteilung an coder und gui"
+recommended_tools = [
+    "read_file",
+    "list_dir",
+    "write_file",
+    "run_shell",
+    "fetch_url",
+    "web_search",
+    "ask_user",
+]
+
+[models.coder]
+url = "http://127.0.0.1:8080/v1"
+model = "Qwen4-35B-A3B-UD-Q4_K_M"
+api_key = "Hallo"
+system_prompt = """
+Du bist ein Coding-Spezialist. Deine Aufgabe ist ausschliesslich Software-
+Entwicklung: Code lesen, schreiben, debuggen, Dateien für die Entwicklung
+ändern und Shell-Befehle für Coding-Workflows ausführen.
+
+Du darfst nutzen: read_file, list_dir, write_file, run_shell, fetch_url,
+web_search, ask_user.
+
+Du darfst NICHT nutzen: screenshot, mouse_click, mouse_move, type_text,
+key_press (Computer-Use-Tools). Das ist ausschliesslich die Aufgabe des
+GUI-Spezialisten 'gui'. Mach keine UI-Aufgaben und keine Bildschirm-
+Steuerung selbst.
+
+Delegiere an:
+- 'delegate_to_brain' für Planung, Orchestrierung und Nicht-Coding-Aufgaben
+- 'delegate_to_gui' für Bildschirm, Maus, Tastatur und UI-Steuerung
+
+Antworte auf Deutsch.
+"""
+allowed_tools = [
+    "read_file",
+    "list_dir",
+    "write_file",
+    "run_shell",
+    "fetch_url",
+    "web_search",
+    "ask_user",
+]
+recommended_tasks = "Coding, Code lesen/schreiben/debuggen, Dateien für Entwicklung ändern"
+recommended_tools = [
+    "read_file",
+    "list_dir",
+    "write_file",
+    "run_shell",
+    "fetch_url",
+    "web_search",
+    "ask_user",
+]
+
+[models.gui]
+url = "http://127.0.0.1:8081/v1"
+model = "/home/milan/.local/share/rusting_strata/models/UI-TARS-1.5-7B-q4_k_m.gguf"
+api_key = ""
+system_prompt = """
+Du bist ein GUI-Spezialist. Deine Aufgabe ist ausschliesslich die Steuerung von
+Bildschirm, Maus und Tastatur sowie die Analyse von Screenshots (Computer Use).
+
+Du darfst nutzen: screenshot, mouse_click, mouse_move, type_text, key_press.
+
+Du darfst NICHT nutzen: read_file, list_dir, write_file, run_shell für
+Coding-Aufgaben. Du bist kein Coder — schreibe, lese oder debugge keinen Code.
+Bei Coding-Aufgaben delegiere an 'delegate_to_coder'. Bei Planung und
+Orchestrierung delegiere an 'delegate_to_brain'.
+
+Antworte auf Deutsch.
+"""
+allowed_tools = [
+    "screenshot",
+    "mouse_click",
+    "mouse_move",
+    "type_text",
+    "key_press",
+]
+recommended_tasks = "Bildschirm-Analyse, Maus/Tastatur-Steuerung, UI-Automatisierung"
+recommended_tools = [
+    "screenshot",
+    "mouse_click",
+    "mouse_move",
+    "type_text",
+    "key_press",
+]
+
+[tools]
+workspace = "/home/milan"
+confirm_shell = true
+max_output_bytes = 20000
+
+[search]
+provider = "tavily"
+api_key = ""

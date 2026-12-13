@@ -1,41 +1,41 @@
-#[tokio::main]
+mod agent;
+mod config;
+mod llm;
+mod tools;
+mod tui;
 
-async fn main() {
-use text_io::read;
-use serde::Deserialize;
+use std::collections::HashMap;
+use std::path::PathBuf;
 
-print!("Du: ");
-let input: String = read!("{}\n");
+use anyhow::{Context, Result};
+use clap::Parser;
 
+use crate::config::Config;
+use crate::llm::{LlmClient, Message};
 
-let client = reqwest::Client::new();
-
-
-let body = serde_json::json!({
-    "model": "Qwen4-35B-A3B-UD-Q4_K_M",
-    "messages": [
-        { "role": "user", "content": input }
-        ]
-    });
-let response = client
-    .post("http://127.0.0.1:8080/v1/chat/completions")
-    .bearer_auth("DEIN_API_KEY")
-    .json(&body)
-    .send()
-    .await
-    .unwrap();
-
-
-let json: serde_json::Value = response.json().await.unwrap();
-let message = &json["choices"][0]["message"];
-    let antwort = message["content"].as_str().unwrap();
-    let denken = &message["reasoning_content"].as_str().unwrap();
-
-    println!("/n{}", denken);
-    println!("/n{}", antwort);
-
-
-
-
+#[derive(Parser)]
+#[command(name = "claw", about = "Persönlicher Terminal-Agent mit Tools")]
+struct Args {
+    /// Pfad zur Config-Datei (Standard: ./claw.toml oder ~/.config/claw/config.toml)
+    #[arg(short, long)]
+    config: Option<PathBuf>,
 }
 
+#[tokio::main]
+async fn main() -> Result<()> {
+    let args = Args::parse();
+    let mut cfg = Config::load(args.config.as_deref())?;
+
+    // Für jedes Profil einen eigenen Client bauen
+    let mut clients = HashMap::new();
+    for (name, profile) in &cfg.models {
+        let client = LlmClient::from_profile(profile)
+            .with_context(|| format!("Client für Profil '{name}' konnte nicht gebaut werden"))?;
+        clients.insert(name.clone(), client);
+    }
+
+    let mut history: Vec<Message> = vec![];
+    let mut tui = tui::Tui::new(cfg.default_model.clone())?;
+    // &mut, damit das /auth-Menü Config und Clients live ändern kann
+    tui.run(&mut clients, &mut cfg, &mut history).await
+}

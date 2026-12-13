@@ -1,14 +1,23 @@
 [package]
-name = "untitled"
+name = "claw"
 version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-anyhow = "1.0.105"
-clap = { version = "4.6.10", features = ["derive"] }
-reqwest = { version = "0.13.5", default-features = false, features = ["json", "rustls"] }
-rustyline = "19.0.0"
-serde = { version = "1.0.229", features = ["derive"] }
-serde_json = "1.0.157"
-tokio = { version = "1.54.1", features = ["full"] }
-text_io = "0.1.13"
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "process"] }
+ratatui = "0.29"
+crossterm = "0.28"
+scraper = "0.21"
+# Phase 3: Computer Use — Screenshot via `grim` (Wayland) und Maus/Tastatur via
+# `ydotool`. Beides sind externe Kommandos, keine Rust-Crates nötig.
+# base64 wird für Multimodal-Screenshots (Bild als data-URL) gebraucht.
+base64 = "0.22"
+# Text-Selection + Kopieren in die System-Clipboard.
+# wayland-data-control = natives Wayland-Clipboard (wl-clipboard-rs), sonst Fallback auf X11/xclip.
+arboard = { version = "3", features = ["wayland-data-control"] }
